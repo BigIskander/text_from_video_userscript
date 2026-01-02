@@ -43,15 +43,34 @@
             border-width: 0px;
             border-top-width: 1px;
             border-style: solid;
-            padding-left: 3px;
+            padding-right: 3px;
             padding-top: 1px;
             padding-bottom: 2px;
+            text-align: right;
+        }
+        .sub_userscript_window_resize {
+            cursor: pointer;
+        }
+        .sub_userscript_noselect {
+             /* no select: https://stackoverflow.com/questions/826782/how-to-disable-text-selection-highlighting */
+            -webkit-touch-callout: none; /* iOS Safari */
+            -webkit-user-select: none; /* Safari */
+            -khtml-user-select: none; /* Konqueror HTML */
+            -moz-user-select: none; /* Old versions of Firefox */
+            -ms-user-select: none; /* Internet Explorer/Edge */
+            user-select: none; /* Non-prefixed version, currently
+                                    supported by Chrome, Edge, Opera and Firefox */
         }
     </style>
     <script>
         var is_move = false;
+        var is_resize = false;
         var offsetX = 0;
         var offsetY = 0;
+        var offsetRX = 0;
+        var offsetRY = 0;
+        const min_width = 200;
+        const min_height = 100;
         function moveOn(e) {
             var win = document.getElementById("sub_userscript_window");
             var rect = win.getBoundingClientRect();
@@ -75,19 +94,46 @@
                 win.style.top = top + "px";
             }
         }
+        function resizeOn(e) {
+            var win = document.getElementById("sub_userscript_window");
+            var rect = win.getBoundingClientRect();
+            offsetX = e.x - rect.x;
+            offsetRX = e.x - rect.x - rect.width;
+            offsetRY = e.y - rect.y - rect.height;
+            is_resize = true;
+            document.getElementById("sub_userscript_window_resize").style.cursor = "move";
+        }
+        function resizeOff() {
+            is_resize = false;
+            document.getElementById("sub_userscript_window_resize").style.cursor = "pointer";
+        }
+        function resize(e) {
+            if(is_resize) {
+                var win = document.getElementById("sub_userscript_window");
+                var rect = win.getBoundingClientRect();
+                var width = e.x - rect.x - offsetRX;
+                var height = e.y - rect.y - offsetRY;
+                width = width < min_width ? min_width : width;
+                height = height < min_height ? min_height : height;
+                win.style.width = width + "px";
+                win.style.height = height + "px";
+            }
+        }
         window.addEventListener("mousemove", (e) => {
             move(e);
+            resize(e);
         });
         window.addEventListener("mouseup", (e) => {
             moveOff();
+            resizeOff();
         });
     </script>
 </head>
 <body>
     <div id="sub_userscript_window" class="sub_userscript_window">
         <div class="sub_userscript_window_top">
-            <div id="sub_userscript_window_top_left" class="sub_userscript_window_top_left" onmousedown="moveOn(event)"></div>
-            <div class="sub_userscript_window_top_right">
+            <div id="sub_userscript_window_top_left" class="sub_userscript_window_top_left"></div>
+            <div class="sub_userscript_window_top_right sub_userscript_noselect">
                 [--] [X]
             </div>
         </div>
@@ -95,8 +141,16 @@
 
         </div>
         <div class="sub_userscript_window_bottom">
-            [&lt;=&gt;]
+            [<divs id="sub_userscript_window_resize" class="sub_userscript_window_resize sub_userscript_noselect">&lt;=&gt;</divs>]
         </div>
     </div>
+    <script>
+        document.getElementById("sub_userscript_window_top_left").addEventListener("mousedown", (e) => {
+            moveOn(e);
+        });
+        document.getElementById("sub_userscript_window_resize").addEventListener("mousedown", (e) => {
+            resizeOn(e);
+        });
+    </script>
 </body>
 </html>
