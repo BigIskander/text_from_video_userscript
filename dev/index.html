@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Userscript.</title>
     <style>
-        .sub_userscript_window {
+        #sub_userscript_window {
             position: absolute;
             left: 10px;
             top: 10px;
-            width: 200px; 
-            height: 100px; 
+            width: 300px; 
+            height: 200px; 
             border-width: 1px; 
             border-style: solid;
             display: flex;
             flex-direction: column;
         }
-        .sub_userscript_window_top {
+        #sub_userscript_window_top {
             width: 100%; 
             border-width: 0px; 
             border-bottom-width: 1px; 
@@ -24,22 +24,24 @@
             text-align: right;
             display: flex;
         }
-        .sub_userscript_window_top_left {
+        #sub_userscript_window_top_left {
             width: 100%;
             cursor: grab;
         }
-        .sub_userscript_window_top_right {
+        #sub_userscript_window_top_right {
             padding-right: 3px;
             padding-left: 3px;
             padding-top: 1px;
             padding-bottom: 2px;
             white-space: nowrap;
         }
-        .sub_userscript_window_content { 
-            width: 100%;
-            height: 100%;
+        #sub_userscript_window_content { 
+            width: calc(100% - 10px);
+            height: calc(100% - 10px);
+            overflow: auto;
+            padding: 5px;
         }
-        .sub_userscript_window_bottom {
+        #sub_userscript_window_bottom {
             border-width: 0px;
             border-top-width: 1px;
             border-style: solid;
@@ -48,7 +50,7 @@
             padding-bottom: 2px;
             text-align: right;
         }
-        .sub_userscript_window_resize {
+        #sub_userscript_window_resize {
             cursor: pointer;
         }
         .sub_userscript_noselect {
@@ -69,13 +71,14 @@
         var offsetY = 0;
         var offsetRX = 0;
         var offsetRY = 0;
-        const min_width = 200;
-        const min_height = 100;
+        var minHeight = 50;
+        const minWidth = 200;
         function moveOn(e) {
             var win = document.getElementById("sub_userscript_window");
             var rect = win.getBoundingClientRect();
             offsetX = e.x - rect.x;
             offsetY = e.y - rect.y;
+            
             is_move = true;
             document.getElementById("sub_userscript_window_top_left").style.cursor = "grabbing";
         }
@@ -94,12 +97,19 @@
                 win.style.top = top + "px";
             }
         }
+        function getMinHeight() {
+            return document.getElementById("sub_userscript_window_top").getBoundingClientRect().height +
+                document.getElementById("sub_userscript_window_bottom").getBoundingClientRect().height +
+                100;
+        }
         function resizeOn(e) {
             var win = document.getElementById("sub_userscript_window");
             var rect = win.getBoundingClientRect();
             offsetX = e.x - rect.x;
             offsetRX = e.x - rect.x - rect.width;
             offsetRY = e.y - rect.y - rect.height;
+            minHeight = getMinHeight();
+            console.log(minHeight)
             is_resize = true;
             document.getElementById("sub_userscript_window_resize").style.cursor = "move";
         }
@@ -113,8 +123,8 @@
                 var rect = win.getBoundingClientRect();
                 var width = e.x - rect.x - offsetRX;
                 var height = e.y - rect.y - offsetRY;
-                width = width < min_width ? min_width : width;
-                height = height < min_height ? min_height : height;
+                width = width < minWidth ? minWidth : width;
+                height = height < minHeight ? minHeight : height;
                 win.style.width = width + "px";
                 win.style.height = height + "px";
             }
@@ -130,18 +140,18 @@
     </script>
 </head>
 <body>
-    <div id="sub_userscript_window" class="sub_userscript_window">
-        <div class="sub_userscript_window_top">
-            <div id="sub_userscript_window_top_left" class="sub_userscript_window_top_left"></div>
-            <div class="sub_userscript_window_top_right sub_userscript_noselect">
+    <div id="sub_userscript_window">
+        <div id="sub_userscript_window_top">
+            <div id="sub_userscript_window_top_left"></div>
+            <div id="sub_userscript_window_top_right" class="sub_userscript_noselect">
                 [--] [X]
             </div>
         </div>
-        <div class="sub_userscript_window_content">
+        <div id="sub_userscript_window_content">
 
         </div>
-        <div class="sub_userscript_window_bottom">
-            [<divs id="sub_userscript_window_resize" class="sub_userscript_window_resize sub_userscript_noselect">&lt;=&gt;</divs>]
+        <div id="sub_userscript_window_bottom">
+            [<divs id="sub_userscript_window_resize" class="sub_userscript_noselect">&lt;=&gt;</divs>]
         </div>
     </div>
     <script>
