@@ -31,6 +31,7 @@
             width: 100%;
             text-align: left;
             padding-left: 3px;
+            padding-top: 1px;
             cursor: grab;
         }
         #sub_userscript_window_top_right {
@@ -64,6 +65,9 @@
         }
         #sub_userscript_window_copy:hover, #sub_userscript_window_overlay:hover, #sub_userscript_window_ocr:hover {
             text-decoration: underline double;
+        }
+        #sub_userscript_window_copy_i, #sub_userscript_window_overlay_i, #sub_userscript_window_ocr_i {
+            margin-left: 5px;
         }
         #sub_userscript_window_textarea {
             width: calc(100% - 10px); 
@@ -192,7 +196,9 @@
         }
         function close() {
             var win = document.getElementById("sub_userscript_window");
+            var outT = document.getElementById("sub_userscript_window_textarea");
             win.style.display = "none";
+            outT.innerText = "";
         }
         function openWin() {
             var win = document.getElementById("sub_userscript_window");
@@ -208,6 +214,39 @@
             bottom.style.removeProperty("display");
             minim.innerHTML = "--";
             is_minimized = false;
+        }
+        function copyFrame() {
+            var infoT = document.getElementById("sub_userscript_window_copy_i");
+            infoT.style.color = "green";
+            infoT.innerText = "Copied.";
+            /* copy frame here: not implemented */
+            setTimeout(() => {
+                infoT.style.removeProperty("color");
+                infoT.innerText = "";
+            }, 1000);
+        }
+        function getSubOverlay() {
+            var infoT = document.getElementById("sub_userscript_window_overlay_i");
+            var outT = document.getElementById("sub_userscript_window_textarea");
+            infoT.style.color = "red";
+            infoT.innerText = "No everlay.";
+            /* get overlay text here: not implemented */
+            setTimeout(() => {
+                infoT.style.removeProperty("color");
+                infoT.innerText = "";
+            }, 1000);
+        }
+        function getSubOcr() {
+            var infoT = document.getElementById("sub_userscript_window_ocr_i");
+            var outT = document.getElementById("sub_userscript_window_textarea");
+            infoT.style.color = "green";
+            infoT.innerText = "Recognizing...";
+            /* get ocr text here: not implemented */
+            setTimeout(() => {
+                infoT.style.removeProperty("color");
+                infoT.innerText = "";
+                outT.innerText = "Some recognized text here..."
+            }, 1000);
         }
         window.addEventListener("mousemove", (e) => {
             move(e);
@@ -231,12 +270,15 @@
         <div id="sub_userscript_window_content" style="display: flex; flex-direction: column;">
             <div class="sub_userscript_window_content_a">
                 <span id="sub_userscript_window_copy">Copy frame to clipboard.</span>
+                <em id="sub_userscript_window_copy_i"></em>
             </div>
             <div class="sub_userscript_window_content_a">
                 <span id="sub_userscript_window_overlay">Get sub from overlay.</span>
+                <em id="sub_userscript_window_overlay_i"></em>
             </div>
             <div class="sub_userscript_window_content_a">
                 <span id="sub_userscript_window_ocr">Get sub via OCR.</span>
+                <em id="sub_userscript_window_ocr_i"></em>
             </div>
             <div class="sub_userscript_window_content_b">Text:</div>
             <div class="sub_userscript_window_content_c">
@@ -271,6 +313,15 @@
         });
         document.getElementById("sub_userscript_window_resize").addEventListener("mousedown", (e) => {
             resizeOn(e);
+        });
+        document.getElementById("sub_userscript_window_copy").addEventListener("click", (e) => {
+            copyFrame();
+        });
+        document.getElementById("sub_userscript_window_overlay").addEventListener("click", (e) => {
+            getSubOverlay();
+        });
+        document.getElementById("sub_userscript_window_ocr").addEventListener("click", (e) => {
+            getSubOcr();
         });
     </script>
 </body>
