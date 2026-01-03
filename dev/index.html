@@ -52,6 +52,25 @@
             overflow: auto;
             padding: 5px;
         }
+        .sub_userscript_window_content_a {
+            padding-bottom: 5px;
+        }
+        .sub_userscript_window_content_c {
+            height: 100%;
+        }
+        #sub_userscript_window_copy, #sub_userscript_window_overlay, #sub_userscript_window_ocr {
+            text-decoration: underline; 
+            cursor: pointer;
+        }
+        #sub_userscript_window_copy:hover, #sub_userscript_window_overlay:hover, #sub_userscript_window_ocr:hover {
+            text-decoration: underline double;
+        }
+        #sub_userscript_window_textarea {
+            width: calc(100% - 10px); 
+            height: calc(100% - 10px); 
+            resize: none; 
+            font-size: medium;
+        }
         #sub_userscript_window_bottom {
             border-width: 0px;
             border-top-width: 1px;
@@ -95,9 +114,9 @@
         var offsetY = 0;
         var offsetRX = 0;
         var offsetRY = 0;
-        var minHeight = 200;
+        const minHeight = 200;
         var prevHeight = 200;
-        const minWidth = 200;
+        const minWidth = 300;
         function moveOn(e) {
             var win = document.getElementById("sub_userscript_window");
             var rect = win.getBoundingClientRect();
@@ -123,18 +142,12 @@
                 win.style.top = top + "px";
             }
         }
-        function getMinHeight() {
-            return document.getElementById("sub_userscript_window_top").getBoundingClientRect().height +
-                document.getElementById("sub_userscript_window_bottom").getBoundingClientRect().height +
-                100;
-        }
         function resizeOn(e) {
             var win = document.getElementById("sub_userscript_window");
             var rect = win.getBoundingClientRect();
             offsetX = e.x - rect.x;
             offsetRX = e.x - rect.x - rect.width;
             offsetRY = e.y - rect.y - rect.height;
-            minHeight = getMinHeight();
             is_resize = true;
             document.body.classList.add("sub_userscript_noselect");
             document.getElementById("sub_userscript_window_resize").style.cursor = "move";
@@ -171,7 +184,7 @@
                 is_minimized = true;
             } else {
                 win.style.height = prevHeight + "px";
-                content.style.removeProperty("display");
+                content.style.display = "flex";
                 bottom.style.removeProperty("display");
                 minim.innerHTML = "--";
                 is_minimized = false;
@@ -191,7 +204,7 @@
             win.style.width = minWidth + "px";
             win.style.left = (window.scrollX + 10) + "px";
             win.style.top = (window.scrollY + 10) + "px";
-            content.style.removeProperty("display");
+            content.style.display = "flex";
             bottom.style.removeProperty("display");
             minim.innerHTML = "--";
             is_minimized = false;
@@ -215,8 +228,23 @@
                 [<span id="sub_userscript_window_close">X</span>]
             </div>
         </div>
-        <div id="sub_userscript_window_content">
-
+        <div id="sub_userscript_window_content" style="display: flex; flex-direction: column;">
+            <div class="sub_userscript_window_content_a">
+                <span id="sub_userscript_window_copy">Copy frame to clipboard.</span>
+            </div>
+            <div class="sub_userscript_window_content_a">
+                <span id="sub_userscript_window_overlay">Get sub from overlay.</span>
+            </div>
+            <div class="sub_userscript_window_content_a">
+                <span id="sub_userscript_window_ocr">Get sub via OCR.</span>
+            </div>
+            <div class="sub_userscript_window_content_b">Text:</div>
+            <div class="sub_userscript_window_content_c">
+                <textarea id="sub_userscript_window_textarea" readonly>
+                    Text text text
+                    bla bla bla
+                </textarea>
+            </div>
         </div>
         <div id="sub_userscript_window_bottom" class="sub_userscript_noselect">
             [<span id="sub_userscript_window_resize">&lt;=&gt;</span>]
