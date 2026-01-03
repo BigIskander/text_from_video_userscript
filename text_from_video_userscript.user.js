@@ -6,9 +6,348 @@
 // @author       Iskander Sultanov
 // @match        https://*
 // @match        http://*
-// @grant        none
+// @grant        GM_addStyle
+// @grant        GM_xmlhttpRequest
+// @require      https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.js
+// @connect      127.0.0.1
 // ==/UserScript==
 
 (function() {
     'use strict';
+
+    // css styles
+    var css = `
+        :root {
+            color-scheme: light dark;
+        }
+        #sub_userscript_window {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            width: 300px; 
+            height: 200px; 
+            border-width: 1px; 
+            border-style: solid;
+            display: flex;
+            flex-direction: column;
+        }
+        #sub_userscript_window_top {
+            width: 100%; 
+            border-width: 0px; 
+            border-bottom-width: 1px; 
+            border-style: solid; 
+            text-align: right;
+            display: flex;
+        }
+        #sub_userscript_window_top_left {
+            width: 100%;
+            text-align: left;
+            padding-left: 3px;
+            padding-top: 1px;
+            cursor: grab;
+        }
+        #sub_userscript_window_top_right {
+            padding-right: 3px;
+            padding-left: 3px;
+            padding-top: 1px;
+            padding-bottom: 2px;
+            white-space: nowrap;
+        }
+        #sub_userscript_window_minimize {
+            cursor: pointer;
+        }
+        #sub_userscript_window_close {
+            cursor: pointer;
+        }
+        #sub_userscript_window_content { 
+            width: calc(100% - 10px);
+            height: calc(100% - 10px);
+            overflow: auto;
+            padding: 5px;
+        }
+        .sub_userscript_window_content_a {
+            padding-bottom: 5px;
+        }
+        .sub_userscript_window_content_c {
+            height: 100%;
+        }
+        #sub_userscript_window_copy, #sub_userscript_window_overlay, #sub_userscript_window_ocr {
+            text-decoration: underline; 
+            cursor: pointer;
+        }
+        #sub_userscript_window_copy:hover, #sub_userscript_window_overlay:hover, #sub_userscript_window_ocr:hover {
+            text-decoration: underline double;
+        }
+        #sub_userscript_window_copy_i, #sub_userscript_window_overlay_i, #sub_userscript_window_ocr_i {
+            margin-left: 5px;
+        }
+        #sub_userscript_window_textarea {
+            width: calc(100% - 10px); 
+            height: calc(100% - 10px); 
+            resize: none; 
+            font-size: medium;
+        }
+        #sub_userscript_window_bottom {
+            border-width: 0px;
+            border-top-width: 1px;
+            border-style: solid;
+            padding-right: 3px;
+            padding-top: 1px;
+            padding-bottom: 2px;
+            text-align: right;
+        }
+        #sub_userscript_window_resize {
+            cursor: pointer;
+        }
+        .sub_userscript_noselect {
+             /* no select: https://stackoverflow.com/questions/826782/how-to-disable-text-selection-highlighting */
+            -webkit-touch-callout: none; /* iOS Safari */
+            -webkit-user-select: none; /* Safari */
+            -khtml-user-select: none; /* Konqueror HTML */
+            -moz-user-select: none; /* Old versions of Firefox */
+            -ms-user-select: none; /* Internet Explorer/Edge */
+            user-select: none; /* Non-prefixed version, currently
+                                    supported by Chrome, Edge, Opera and Firefox */
+        }
+        @media (prefers-color-scheme: light) {
+            #sub_userscript_window {
+                background-color: white;
+                color: black;
+            }
+        }
+        @media (prefers-color-scheme: dark) {
+            #sub_userscript_window {
+                background-color: black;
+                color: white;
+            }
+        }
+    `;
+    // inject necessary styles
+    GM_addStyle(css);
+
+    // add HTML elements
+    var mainDiv = document.createElement("div");
+    mainDiv.id = "sub_userscript_window";
+    mainDiv.innerHTML = `
+        <div id="sub_userscript_window_top">
+            <div id="sub_userscript_window_top_left">Userscript.</div>
+            <div id="sub_userscript_window_top_right" class="sub_userscript_noselect">
+                [<span id="sub_userscript_window_minimize">--</span>] 
+                [<span id="sub_userscript_window_close">X</span>]
+            </div>
+        </div>
+        <div id="sub_userscript_window_content" style="display: flex; flex-direction: column;">
+            <div class="sub_userscript_window_content_a">
+                <span id="sub_userscript_window_copy">Copy frame to clipboard.</span>
+                <em id="sub_userscript_window_copy_i"></em>
+            </div>
+            <div class="sub_userscript_window_content_a">
+                <span id="sub_userscript_window_overlay">Get sub from overlay.</span>
+                <em id="sub_userscript_window_overlay_i"></em>
+            </div>
+            <div class="sub_userscript_window_content_a">
+                <span id="sub_userscript_window_ocr">Get sub via OCR.</span>
+                <em id="sub_userscript_window_ocr_i"></em>
+            </div>
+            <div class="sub_userscript_window_content_b">Text:</div>
+            <div class="sub_userscript_window_content_c">
+                <textarea id="sub_userscript_window_textarea" readonly>
+                    Text text text
+                    bla bla bla
+                </textarea>
+            </div>
+        </div>
+        <div id="sub_userscript_window_bottom" class="sub_userscript_noselect">
+            [<span id="sub_userscript_window_resize">&lt;=&gt;</span>]
+        </div>
+    `;
+    document.body.appendChild(mainDiv);
+
+    // the script
+    var is_move = false;
+    var is_resize = false;
+    var is_minimized = false;
+    var offsetX = 0;
+    var offsetY = 0;
+    var offsetRX = 0;
+    var offsetRY = 0;
+    const minHeight = 200;
+    var prevHeight = 200;
+    const minWidth = 300;
+    function moveOn(e) {
+        var win = document.getElementById("sub_userscript_window");
+        var rect = win.getBoundingClientRect();
+        offsetX = e.x - rect.x;
+        offsetY = e.y - rect.y;
+        is_move = true;
+        document.body.classList.add("sub_userscript_noselect");
+        document.getElementById("sub_userscript_window_top_left").style.cursor = "grabbing";
+    }
+    function moveOff() {
+        is_move = false;
+        document.body.classList.remove("sub_userscript_noselect");
+        document.getElementById("sub_userscript_window_top_left").style.cursor = "grab";
+    }
+    function move(e) {
+        if(is_move) {
+            var win = document.getElementById("sub_userscript_window");
+            var left = (window.scrollX + e.x -  offsetX);
+            var top = (window.scrollY + e.y - offsetY);
+            left = left > 0 ? left : 0;
+            top = top > 0 ? top : 0;
+            win.style.left = left + "px";
+            win.style.top = top + "px";
+        }
+    }
+    function resizeOn(e) {
+        var win = document.getElementById("sub_userscript_window");
+        var rect = win.getBoundingClientRect();
+        offsetX = e.x - rect.x;
+        offsetRX = e.x - rect.x - rect.width;
+        offsetRY = e.y - rect.y - rect.height;
+        is_resize = true;
+        document.body.classList.add("sub_userscript_noselect");
+        document.getElementById("sub_userscript_window_resize").style.cursor = "move";
+    }
+    function resizeOff() {
+        is_resize = false;
+        document.body.classList.remove("sub_userscript_noselect");
+        document.getElementById("sub_userscript_window_resize").style.cursor = "pointer";
+    }
+    function resize(e) {
+        if(is_resize) {
+            var win = document.getElementById("sub_userscript_window");
+            var rect = win.getBoundingClientRect();
+            var width = e.x - rect.x - offsetRX;
+            var height = e.y - rect.y - offsetRY;
+            width = width < minWidth ? minWidth : width;
+            height = height < minHeight ? minHeight : height;
+            win.style.width = width + "px";
+            win.style.height = height + "px";
+        }
+    }
+    function minimize() {
+        var win = document.getElementById("sub_userscript_window");
+        var top = document.getElementById("sub_userscript_window_top");
+        var content = document.getElementById("sub_userscript_window_content");
+        var bottom = document.getElementById("sub_userscript_window_bottom");
+        var minim = document.getElementById("sub_userscript_window_minimize");
+        if(!is_minimized) {
+            prevHeight = win.getBoundingClientRect().height;
+            win.style.height = top.getBoundingClientRect().height + "px";
+            content.style.display = "none";
+            bottom.style.display = "none";
+            minim.innerHTML = "++";
+            is_minimized = true;
+        } else {
+            win.style.height = prevHeight + "px";
+            content.style.display = "flex";
+            bottom.style.removeProperty("display");
+            minim.innerHTML = "--";
+            is_minimized = false;
+        }
+    }
+    function close() {
+        var win = document.getElementById("sub_userscript_window");
+        var outT = document.getElementById("sub_userscript_window_textarea");
+        win.style.display = "none";
+        outT.innerText = "";
+    }
+    function openWin() {
+        var win = document.getElementById("sub_userscript_window");
+        var content = document.getElementById("sub_userscript_window_content");
+        var bottom = document.getElementById("sub_userscript_window_bottom");
+        var minim = document.getElementById("sub_userscript_window_minimize");
+        win.style.display = "flex";
+        win.style.height = minHeight + "px";
+        win.style.width = minWidth + "px";
+        win.style.left = (window.scrollX + 10) + "px";
+        win.style.top = (window.scrollY + 10) + "px";
+        content.style.display = "flex";
+        bottom.style.removeProperty("display");
+        minim.innerHTML = "--";
+        is_minimized = false;
+    }
+    function copyFrame() {
+        var infoT = document.getElementById("sub_userscript_window_copy_i");
+        infoT.style.color = "green";
+        infoT.innerText = "Copied.";
+        /* copy frame here: not implemented */
+        setTimeout(() => {
+            infoT.style.removeProperty("color");
+            infoT.innerText = "";
+        }, 1000);
+    }
+    function getSubOverlay() {
+        var infoT = document.getElementById("sub_userscript_window_overlay_i");
+        var outT = document.getElementById("sub_userscript_window_textarea");
+        infoT.style.color = "red";
+        infoT.innerText = "No everlay.";
+        /* get overlay text here: not implemented */
+        setTimeout(() => {
+            infoT.style.removeProperty("color");
+            infoT.innerText = "";
+        }, 1000);
+    }
+    function getSubOcr() {
+        var infoT = document.getElementById("sub_userscript_window_ocr_i");
+        var outT = document.getElementById("sub_userscript_window_textarea");
+        infoT.style.color = "green";
+        infoT.innerText = "Recognizing...";
+        /* get ocr text here: not implemented */
+        setTimeout(() => {
+            infoT.style.removeProperty("color");
+            infoT.innerText = "";
+            outT.innerText = "Some recognized text here..."
+        }, 1000);
+    }
+
+    // add necessary event listeners
+    window.addEventListener("mousemove", (e) => {
+        move(e);
+        resize(e);
+    });
+     window.addEventListener("touchmove", (e) => {
+        move(e);
+        resize(e);
+    });
+    window.addEventListener("mouseup", (e) => {
+        moveOff();
+        resizeOff();
+    });
+    window.addEventListener("touchend", (e) => {
+        moveOff();
+        resizeOff();
+    });
+    window.addEventListener("touchcancel", (e) => {
+        moveOff();
+        resizeOff();
+    });
+    document.getElementById("sub_userscript_window_top_left").addEventListener("mousedown", (e) => {
+        moveOn(e);
+    });
+    document.getElementById("sub_userscript_window_top_left").addEventListener("touchstart", (e) => {
+        moveOn(e);
+    });
+    document.getElementById("sub_userscript_window_minimize").addEventListener("click", (e) => {
+        minimize();
+    });
+    document.getElementById("sub_userscript_window_close").addEventListener("click", (e) => {
+        close();
+    });
+    document.getElementById("sub_userscript_window_resize").addEventListener("mousedown", (e) => {
+        resizeOn(e);
+    });
+    document.getElementById("sub_userscript_window_resize").addEventListener("touchstart", (e) => {
+        resizeOn(e);
+    });
+    document.getElementById("sub_userscript_window_copy").addEventListener("click", (e) => {
+        copyFrame();
+    });
+    document.getElementById("sub_userscript_window_overlay").addEventListener("click", (e) => {
+        getSubOverlay();
+    });
+    document.getElementById("sub_userscript_window_ocr").addEventListener("click", (e) => {
+        getSubOcr();
+    });
 })();
