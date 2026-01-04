@@ -12,6 +12,7 @@
 // @match        http://*
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
+// @grant        GM_registerMenuCommand
 // @require      https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.js
 // @connect      127.0.0.1
 // ==/UserScript==
@@ -39,6 +40,7 @@
             font-family: initial;
             font-weight: initial;
             line-height: 1;
+            display: none;
         }
         #sub_userscript_window_top {
             width: 100%;
@@ -369,5 +371,24 @@
     });
     document.getElementById("sub_userscript_window_ocr").addEventListener("click", (e) => {
         getSubOcr();
+    });
+
+    // add userscript menu items
+    GM_registerMenuCommand("Show userscript window.", () => {
+        openWin();
+    });
+    GM_registerMenuCommand("Copy frame to clipboard.", () => {
+        copyFrame();
+    });
+    GM_registerMenuCommand("Get sub from overlay.", () => {
+        openWin()
+        getSubOverlay();
+    });
+    GM_registerMenuCommand("Get sub via OCR.", () => {
+        openWin()
+        getSubOcr();
+    });
+    GM_registerMenuCommand("Close userscript window.", () => {
+        close();
     });
 })();
