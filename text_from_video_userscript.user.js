@@ -4,7 +4,7 @@
 // @version      2026-01-03
 // @description  Get text from video.
 // @author       Iskander Sultanov
-// @match        https://*
+// @match        https://www.youtube.com/watch?v=*
 // @match        http://*
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
@@ -30,6 +30,7 @@
             border-style: solid;
             display: flex;
             flex-direction: column;
+            z-index: 10000;
         }
         #sub_userscript_window_top {
             width: 100%; 
@@ -124,6 +125,14 @@
     `;
     // inject necessary styles
     GM_addStyle(css);
+
+    // workaround for This document requires 'TrustedHTML' assignment error
+    // https://www.reddit.com/r/GoogleAppsScript/comments/185tw8f/trusted_types_issues/
+    if (window.trustedTypes && window.trustedTypes.createPolicy) {
+        window.trustedTypes.createPolicy('default', {
+            createHTML: (string, sink) => string
+        });
+    }
 
     // add HTML elements
     var mainDiv = document.createElement("div");
