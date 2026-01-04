@@ -290,11 +290,39 @@
         minim.innerHTML = "--";
         is_minimized = false;
     }
+    function getVideoFrameItem() {
+        const host = window.location.host;
+        alert(host);
+        switch(host) {
+            // different elements depending on website
+            case "wetv.vip":
+                return document.getElementsByClassName("play__aside--left");
+            case "www.youtube.com":
+                return document.getElementsByClassName("video-stream html5-main-video");
+        }
+        return null;
+    }
     function copyFrame() {
         var infoT = document.getElementById("sub_userscript_window_copy_i");
+        var videoFrameItem = getVideoFrameItem();
+        try {
+            const elm = videoFrameItem;
+            html2canvas(elm[0]).then(function(canvas) {
+                canvas.toBlob(function(blob) { 
+                    const item = new ClipboardItem({ "image/png": blob });
+                    navigator.clipboard.write([item]);
+                    item.remove();
+                    canvas.remove();
+                });
+            });
+        } catch(e) {
+            console.log(e);
+            var infoT = document.getElementById("sub_userscript_window_copy_i");
+            infoT.style.color = "red";
+            infoT.innerText = "Failed.";
+        }
         infoT.style.color = "green";
         infoT.innerText = "Copied.";
-        /* copy frame here: not implemented */
         setTimeout(() => {
             infoT.style.removeProperty("color");
             infoT.innerText = "";
