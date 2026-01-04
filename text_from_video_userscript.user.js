@@ -4,7 +4,11 @@
 // @version      2026-01-03
 // @description  Get text from video.
 // @author       Iskander Sultanov
-// @match        https://www.youtube.com/watch?v=*
+// @match        https://www.youtube.com/*
+// @match        https://www.bilibili.com/*
+// @match        https://wetv.vip/*
+// @match        https://www.yfsp.tv/*
+// @match        https://www.iq.com/*
 // @match        http://*
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
@@ -24,19 +28,23 @@
             position: absolute;
             left: 10px;
             top: 10px;
-            width: 300px; 
-            height: 200px; 
-            border-width: 1px; 
+            width: 300px;
+            height: 200px;
+            border-width: 1px;
             border-style: solid;
             display: flex;
             flex-direction: column;
             z-index: 10000;
+            font-size: initial;
+            font-family: initial;
+            font-weight: initial;
+            line-height: 1;
         }
         #sub_userscript_window_top {
-            width: 100%; 
-            border-width: 0px; 
-            border-bottom-width: 1px; 
-            border-style: solid; 
+            width: 100%;
+            border-width: 0px;
+            border-bottom-width: 1px;
+            border-style: solid;
             text-align: right;
             display: flex;
         }
@@ -50,7 +58,7 @@
         #sub_userscript_window_top_right {
             padding-right: 3px;
             padding-left: 3px;
-            padding-top: 1px;
+            padding-top: 2px;
             padding-bottom: 2px;
             white-space: nowrap;
         }
@@ -60,7 +68,7 @@
         #sub_userscript_window_close {
             cursor: pointer;
         }
-        #sub_userscript_window_content { 
+        #sub_userscript_window_content {
             width: calc(100% - 10px);
             height: calc(100% - 10px);
             overflow: auto;
@@ -73,7 +81,7 @@
             height: 100%;
         }
         #sub_userscript_window_copy, #sub_userscript_window_overlay, #sub_userscript_window_ocr {
-            text-decoration: underline; 
+            text-decoration: underline;
             cursor: pointer;
         }
         #sub_userscript_window_copy:hover, #sub_userscript_window_overlay:hover, #sub_userscript_window_ocr:hover {
@@ -83,17 +91,20 @@
             margin-left: 5px;
         }
         #sub_userscript_window_textarea {
-            width: calc(100% - 10px); 
-            height: calc(100% - 10px); 
-            resize: none; 
+            width: calc(100% - 10px);
+            height: calc(100% - 10px);
+            resize: none;
             font-size: medium;
+            padding: 0 0 0 0;
+            border-width: 1px;
+            border-style: solid;
         }
         #sub_userscript_window_bottom {
             border-width: 0px;
             border-top-width: 1px;
             border-style: solid;
             padding-right: 3px;
-            padding-top: 1px;
+            padding-top: 2px;
             padding-bottom: 2px;
             text-align: right;
         }
@@ -141,7 +152,7 @@
         <div id="sub_userscript_window_top">
             <div id="sub_userscript_window_top_left">Userscript.</div>
             <div id="sub_userscript_window_top_right" class="sub_userscript_noselect">
-                [<span id="sub_userscript_window_minimize">--</span>] 
+                [<span id="sub_userscript_window_minimize">--</span>]
                 [<span id="sub_userscript_window_close">X</span>]
             </div>
         </div>
