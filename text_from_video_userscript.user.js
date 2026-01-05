@@ -325,10 +325,17 @@
                     infoT.style.removeProperty("color");
                     infoT.innerText = "";
                 }, 3000);
+            }).catch((e) => {
+                console.log(e);
+                infoT.style.color = "red";
+                infoT.innerText = "Failed.";
+                setTimeout(() => {
+                    infoT.style.removeProperty("color");
+                    infoT.innerText = "";
+                }, 3000);
             });
         } catch(e) {
             console.log(e);
-            var infoT = document.getElementById("sub_userscript_window_copy_i");
             infoT.style.color = "red";
             if(!videoFrameItem) infoT.innerText = "Not supported.";
             else infoT.innerText = "Failed.";
