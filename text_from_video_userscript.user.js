@@ -139,7 +139,7 @@
     // inject necessary styles
     GM_addStyle(css);
 
-    // workaround for This document requires 'TrustedHTML' assignment error
+    // workaround for This document requires 'TrustedHTML' assignment error in www.youtube.com
     // https://www.reddit.com/r/GoogleAppsScript/comments/185tw8f/trusted_types_issues/
     if (window.trustedTypes && window.trustedTypes.createPolicy) {
         window.trustedTypes.createPolicy('default', {
@@ -292,13 +292,19 @@
     }
     function getVideoFrameItem() {
         const host = window.location.host;
-        alert(host);
         switch(host) {
             // different elements depending on website
-            case "wetv.vip":
-                return document.getElementsByClassName("play__aside--left");
             case "www.youtube.com":
-                return document.getElementsByClassName("video-stream html5-main-video");
+                return null; // youtube not supported 
+                // because of Trusted Types CSP (Content Security Policy) restrictions
+            case "www.bilibili.com":
+                return document.getElementsByClassName("bpx-player-video-wrap")[0];
+            case "wetv.vip":
+                return document.getElementsByClassName("play__aside--left")[0];
+            case "www.yfsp.tv":
+                return document.getElementById("video_player");
+            case "www.iq.com":
+                return document.getElementsByTagName("video")[0]; 
         }
         return null;
     }
@@ -306,27 +312,33 @@
         var infoT = document.getElementById("sub_userscript_window_copy_i");
         var videoFrameItem = getVideoFrameItem();
         try {
+            if(!videoFrameItem) throw new Error("Not supported.");
             const elm = videoFrameItem;
-            html2canvas(elm[0]).then(function(canvas) {
+            html2canvas(elm).then(function(canvas) {
                 canvas.toBlob(function(blob) { 
                     const item = new ClipboardItem({ "image/png": blob });
                     navigator.clipboard.write([item]);
                     item.remove();
                     canvas.remove();
                 });
+            }).then(() => {
+                infoT.style.color = "green";
+                infoT.innerText = "Copied.";
+                setTimeout(() => {
+                    infoT.style.removeProperty("color");
+                    infoT.innerText = "";
+                }, 1000);
             });
         } catch(e) {
             console.log(e);
             var infoT = document.getElementById("sub_userscript_window_copy_i");
             infoT.style.color = "red";
             infoT.innerText = "Failed.";
+            setTimeout(() => {
+                infoT.style.removeProperty("color");
+                infoT.innerText = "";
+            }, 1000);
         }
-        infoT.style.color = "green";
-        infoT.innerText = "Copied.";
-        setTimeout(() => {
-            infoT.style.removeProperty("color");
-            infoT.innerText = "";
-        }, 1000);
     }
     function getSubOverlay() {
         var infoT = document.getElementById("sub_userscript_window_overlay_i");
