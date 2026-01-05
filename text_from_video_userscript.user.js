@@ -291,13 +291,14 @@
         switch(host) {
             // different elements depending on website
             case "www.youtube.com":
-                return document.getElementsByClassName("video-stream html5-main-video")[0];
+                return document.getElementsByTagName("video")[0];
                 // youtube not supported 
                 // because of Trusted Types CSP (Content Security Policy) restrictions
+                // (it will work only if you modify html2canvas dependency and self host it)
             case "www.bilibili.com":
-                return document.getElementsByClassName("bpx-player-video-wrap")[0];
+                return document.getElementsByTagName("video")[0];
             case "wetv.vip":
-                return document.getElementsByClassName("play__aside--left")[0];
+                return document.getElementsByTagName("video")[0];
             case "www.yfsp.tv":
                 return document.getElementById("video_player");
             case "www.iq.com":
@@ -315,7 +316,6 @@
                 canvas.toBlob(function(blob) { 
                     const item = new ClipboardItem({ "image/png": blob });
                     navigator.clipboard.write([item]);
-                    item.remove();
                     canvas.remove();
                 });
             }).then(() => {
