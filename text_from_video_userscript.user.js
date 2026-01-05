@@ -28,7 +28,7 @@
             position: absolute;
             left: 10px;
             top: 10px;
-            width: 300px;
+            width: 370px;
             height: 200px;
             border-width: 1px;
             border-style: solid;
@@ -77,6 +77,7 @@
         }
         .sub_userscript_window_content_a {
             padding-bottom: 5px;
+            white-space: nowrap;
         }
         .sub_userscript_window_content_c {
             height: 100%;
@@ -90,6 +91,7 @@
         }
         #sub_userscript_window_copy_i, #sub_userscript_window_overlay_i, #sub_userscript_window_ocr_i {
             margin-left: 5px;
+            cursor: pointer;
         }
         #sub_userscript_window_textarea {
             width: calc(100% - 10px);
@@ -139,9 +141,6 @@
     GM_addStyle(css);
 
     // add HTML elements
-    const policy = trustedTypes.createPolicy("my-policy", {
-        createHTML: (string, sink) => string
-    });
     var mainDiv = document.createElement("div");
     mainDiv.id = "sub_userscript_window";
     const rawHTML = `
@@ -177,8 +176,18 @@
             [<span id="sub_userscript_window_resize">&lt;=&gt;</span>]
         </div>
     `;
-    const trustedHTML = policy.createHTML(rawHTML);
-    mainDiv.innerHTML = trustedHTML;
+    try {
+        // set trusted types if necessary
+        const policy = trustedTypes.createPolicy("my-policy", {
+            createHTML: (string, sink) => string
+        });
+        const trustedHTML = policy.createHTML(rawHTML);
+        mainDiv.innerHTML = trustedHTML;
+    } catch(e) {
+        // if trusted types not supported
+        console.log(e);
+        mainDiv.innerHTML = rawHTML;
+    }
     document.body.appendChild(mainDiv);
 
     // the script
@@ -191,7 +200,7 @@
     var offsetRY = 0;
     const minHeight = 200;
     var prevHeight = 200;
-    const minWidth = 300;
+    const minWidth = 370;
     function moveOn(e) {
         var win = document.getElementById("sub_userscript_window");
         var rect = win.getBoundingClientRect();
@@ -292,7 +301,7 @@
             // different elements depending on website
             case "www.youtube.com":
                 return document.getElementsByTagName("video")[0];
-                // youtube not supported 
+                // youtube not supported in Chrome browser
                 // because of Trusted Types CSP (Content Security Policy) restrictions
                 // (it will work only if you modify html2canvas dependency and self host it)
             case "www.bilibili.com":
@@ -306,6 +315,19 @@
         }
         return null;
     }
+    function clearCopyStatus(timeout = 0) {
+        if(timeout == 0) {
+            var infoT = document.getElementById("sub_userscript_window_copy_i");
+            infoT.innerText = "";
+            infoT.removeAttribute("onclick");
+            infoT.style.removeProperty("color");
+            infoT.style.removeProperty("text-decoration");
+        } else {
+            setTimeout(() => {
+                clearCopyStatus();
+            }, timeout);
+        }
+    }
     function copyFrame() {
         var infoT = document.getElementById("sub_userscript_window_copy_i");
         var videoFrameItem = getVideoFrameItem();
@@ -315,34 +337,45 @@
             html2canvas(elm).then(function(canvas) {
                 canvas.toBlob(function(blob) { 
                     const item = new ClipboardItem({ "image/png": blob });
-                    navigator.clipboard.write([item]);
+                    navigator.clipboard.write([item]).then(() => {
+                        infoT.style.color = "green";
+                        infoT.innerText = "Copied.";
+                        clearCopyStatus(3000);
+                    }).catch((e) => {
+                        // woraround for firefox, when rendering image took too long
+                        console.log(e);
+                        // show retry button
+                        infoT.style.color = "red";
+                        infoT.innerText = "Failed. Retry?";
+                        infoT.style.textDecoration = "underline";
+                        infoT.onclick = () => {
+                            clearCopyStatus();
+                            navigator.clipboard.write([item]).then(() => {
+                                infoT.style.color = "green";
+                                infoT.innerText = "Copied.";
+                                clearCopyStatus(3000);
+                            }).catch((e) => {
+                                console.log(e);
+                                infoT.style.color = "red";
+                                infoT.innerText = "Failed.";
+                                clearCopyStatus(3000);
+                            });
+                        };
+                    });
                     canvas.remove();
                 });
-            }).then(() => {
-                infoT.style.color = "green";
-                infoT.innerText = "Copied.";
-                setTimeout(() => {
-                    infoT.style.removeProperty("color");
-                    infoT.innerText = "";
-                }, 3000);
             }).catch((e) => {
                 console.log(e);
                 infoT.style.color = "red";
                 infoT.innerText = "Failed.";
-                setTimeout(() => {
-                    infoT.style.removeProperty("color");
-                    infoT.innerText = "";
-                }, 3000);
+                clearCopyStatus(3000);
             });
         } catch(e) {
             console.log(e);
             infoT.style.color = "red";
             if(!videoFrameItem) infoT.innerText = "Not supported.";
             else infoT.innerText = "Failed.";
-            setTimeout(() => {
-                infoT.style.removeProperty("color");
-                infoT.innerText = "";
-            }, 3000);
+            clearCopyStatus(3000);
         }
     }
     function getSubOverlay() {
@@ -409,7 +442,13 @@
         resizeOn(e);
     });
     document.getElementById("sub_userscript_window_copy").addEventListener("click", (e) => {
-        copyFrame();
+        clearCopyStatus();
+        var infoT = document.getElementById("sub_userscript_window_copy_i");
+        infoT.style.color = "green";
+        infoT.innerText = "Pending...";
+        setTimeout(() => {
+            copyFrame();
+        }, 1000);
     });
     document.getElementById("sub_userscript_window_overlay").addEventListener("click", (e) => {
         getSubOverlay();
@@ -423,7 +462,14 @@
         openWin();
     });
     GM_registerMenuCommand("Copy frame to clipboard.", () => {
-        copyFrame();
+        openWin();
+        clearCopyStatus();
+        var infoT = document.getElementById("sub_userscript_window_copy_i");
+        infoT.style.color = "green";
+        infoT.innerText = "Pending...";
+        setTimeout(() => {
+            copyFrame();
+        }, 1000);
     });
     GM_registerMenuCommand("Get sub from overlay.", () => {
         openWin();
