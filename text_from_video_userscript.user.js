@@ -139,18 +139,13 @@
     // inject necessary styles
     GM_addStyle(css);
 
-    // workaround for This document requires 'TrustedHTML' assignment error in www.youtube.com
-    // https://www.reddit.com/r/GoogleAppsScript/comments/185tw8f/trusted_types_issues/
-    if (window.trustedTypes && window.trustedTypes.createPolicy) {
-        window.trustedTypes.createPolicy('default', {
-            createHTML: (string, sink) => string
-        });
-    }
-
     // add HTML elements
+    const policy = trustedTypes.createPolicy("my-policy", {
+        createHTML: (string, sink) => string
+    });
     var mainDiv = document.createElement("div");
     mainDiv.id = "sub_userscript_window";
-    mainDiv.innerHTML = `
+    const rawHTML = `
         <div id="sub_userscript_window_top">
             <div id="sub_userscript_window_top_left">Userscript.</div>
             <div id="sub_userscript_window_top_right" class="sub_userscript_noselect">
@@ -183,6 +178,8 @@
             [<span id="sub_userscript_window_resize">&lt;=&gt;</span>]
         </div>
     `;
+    const trustedHTML = policy.createHTML(rawHTML);
+    mainDiv.innerHTML = trustedHTML;
     document.body.appendChild(mainDiv);
 
     // the script
@@ -333,7 +330,8 @@
             console.log(e);
             var infoT = document.getElementById("sub_userscript_window_copy_i");
             infoT.style.color = "red";
-            infoT.innerText = "Failed.";
+            if(!videoFrameItem) infoT.innerText = "Not supported.";
+            else infoT.innerText = "Failed.";
             setTimeout(() => {
                 infoT.style.removeProperty("color");
                 infoT.innerText = "";
