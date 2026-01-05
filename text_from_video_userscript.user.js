@@ -9,11 +9,10 @@
 // @match        https://wetv.vip/*
 // @match        https://www.yfsp.tv/*
 // @match        https://www.iq.com/*
-// @match        http://*
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
 // @grant        GM_registerMenuCommand
-// @require      https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.js
+// @require      http://127.0.0.1:5500/html2canvas.js
 // @connect      127.0.0.1
 // ==/UserScript==
 
@@ -284,7 +283,7 @@
         win.style.top = (window.scrollY + 10) + "px";
         content.style.display = "flex";
         bottom.style.removeProperty("display");
-        minim.innerHTML = "--";
+        minim.textContent = "--";
         is_minimized = false;
     }
     function getVideoFrameItem() {
@@ -292,7 +291,8 @@
         switch(host) {
             // different elements depending on website
             case "www.youtube.com":
-                return null; // youtube not supported 
+                return document.getElementsByClassName("video-stream html5-main-video")[0];
+                // youtube not supported 
                 // because of Trusted Types CSP (Content Security Policy) restrictions
             case "www.bilibili.com":
                 return document.getElementsByClassName("bpx-player-video-wrap")[0];
@@ -324,7 +324,7 @@
                 setTimeout(() => {
                     infoT.style.removeProperty("color");
                     infoT.innerText = "";
-                }, 1000);
+                }, 3000);
             });
         } catch(e) {
             console.log(e);
@@ -335,7 +335,7 @@
             setTimeout(() => {
                 infoT.style.removeProperty("color");
                 infoT.innerText = "";
-            }, 1000);
+            }, 3000);
         }
     }
     function getSubOverlay() {
@@ -419,11 +419,11 @@
         copyFrame();
     });
     GM_registerMenuCommand("Get sub from overlay.", () => {
-        openWin()
+        openWin();
         getSubOverlay();
     });
     GM_registerMenuCommand("Get sub via OCR.", () => {
-        openWin()
+        openWin();
         getSubOcr();
     });
     GM_registerMenuCommand("Close userscript window.", () => {
