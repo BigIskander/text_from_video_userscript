@@ -12,7 +12,7 @@
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
 // @grant        GM_registerMenuCommand
-// @require      http://127.0.0.1:5500/html2canvas.js
+// @require      http://127.0.0.1:5500/html2canvas-pro.min.js
 // @connect      127.0.0.1
 // ==/UserScript==
 
@@ -305,7 +305,7 @@
                 return document.getElementsByTagName("video")[0];
                 // youtube not supported in Chrome browser
                 // because of Trusted Types CSP (Content Security Policy) restrictions
-                // (it will work only if you modify html2canvas dependency and self host it)
+                // (it will work only if you modify html2canvas (or html2canvas-pro) dependency and self host it)
             case "www.bilibili.com":
                 return document.getElementsByTagName("video")[0];
             case "wetv.vip":
