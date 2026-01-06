@@ -101,6 +101,7 @@
             padding: 0 0 0 0;
             border-width: 1px;
             border-style: solid;
+            white-space: pre-wrap;
         }
         #sub_userscript_window_bottom {
             border-width: 0px;
@@ -176,9 +177,10 @@
             [<span id="sub_userscript_window_resize">&lt;=&gt;</span>]
         </div>
     `;
+    var policy;
     try {
         // set trusted types if necessary
-        const policy = trustedTypes.createPolicy("my-policy", {
+        policy = trustedTypes.createPolicy("my-policy", {
             createHTML: (string, sink) => string
         });
         const trustedHTML = policy.createHTML(rawHTML);
@@ -378,12 +380,52 @@
             clearCopyStatus(3000);
         }
     }
+    function getSubOverlayText() {
+        const host = window.location.host;
+        var text = "";
+        var caption;
+        const newline = String.fromCharCode(13, 10);
+        switch(host) {
+            // different elements depending on website
+            case "www.youtube.com":
+                caption = document.getElementsByClassName("captions-text");
+                if(caption.length == 0) return null;
+                return caption[0].innerText; 
+            case "www.bilibili.com":
+                caption = document.getElementsByClassName("bili-subtitle-x-subtitle-panel-text");
+                if(caption.length == 0) return null;
+                return caption[0].innerText;
+            case "wetv.vip":
+                caption = document.getElementsByClassName("text-track");
+                if(caption.length == 0) return null;
+                return caption[0].innerText;
+            case "www.yfsp.tv":
+                return null; // not found overlay subtitles in this website
+            case "www.iq.com":
+                caption = document.getElementsByClassName("subtitle_text");
+                if(caption.length == 0) return null;
+                return caption[0].innerText;
+        }
+        return null;
+    }
     function getSubOverlay() {
         var infoT = document.getElementById("sub_userscript_window_overlay_i");
         var outT = document.getElementById("sub_userscript_window_textarea");
-        infoT.style.color = "red";
-        infoT.innerText = "No everlay.";
-        /* get overlay text here: not implemented */
+        var text = getSubOverlayText();
+        if(text == null) {
+            infoT.style.color = "red";
+            infoT.innerText = "No everlay.";
+        } else {
+            infoT.style.color = "green";
+            infoT.innerText = "Got text.";
+            try {
+                var trustedHTML = policy.createHTML(text);
+                outT.innerHTML = trustedHTML;
+            } catch(e) {
+                console.log(e);
+                outT.innerHTML = text;
+            }
+        }
         setTimeout(() => {
             infoT.style.removeProperty("color");
             infoT.innerText = "";
