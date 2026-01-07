@@ -60,7 +60,7 @@
             padding-right: 3px;
             padding-left: 3px;
             padding-top: 2px;
-            padding-bottom: 2px;
+            padding-bottom: 4px;
             white-space: nowrap;
         }
         #sub_userscript_window_minimize {
@@ -78,6 +78,9 @@
         .sub_userscript_window_content_a {
             padding-bottom: 5px;
             white-space: nowrap;
+        }
+        .sub_userscript_window_content_b {
+            padding-bottom: 2px;
         }
         .sub_userscript_window_content_c {
             height: 100%;
@@ -98,7 +101,7 @@
             height: calc(100% - 10px);
             resize: none;
             font-size: medium;
-            padding: 0 0 0 0;
+            padding: 2px 2px 2px 2px;
             border-width: 1px;
             border-style: solid;
             white-space: pre-wrap;
@@ -109,7 +112,7 @@
             border-style: solid;
             padding-right: 3px;
             padding-top: 2px;
-            padding-bottom: 2px;
+            padding-bottom: 4px;
             text-align: right;
         }
         #sub_userscript_window_resize {
@@ -270,6 +273,7 @@
             is_minimized = true;
         } else {
             win.style.height = prevHeight + "px";
+            win.style.display = "flex";
             content.style.display = "flex";
             bottom.style.removeProperty("display");
             minim.innerHTML = "--";
