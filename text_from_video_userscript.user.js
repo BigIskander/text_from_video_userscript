@@ -21,6 +21,14 @@
 (function() {
     'use strict';
 
+    // local ocr server settings
+    const useOcr = true;
+    const serverPort = 3000;
+    const ocrLangCode = "ch"; 
+    // default value "ch" is code for Chinese and English languages 
+    // list of language codes: http://www.paddleocr.ai/main/en/version3.x/algorithm/PP-OCRv5/PP-OCRv5_multi_languages.html#4-supported-languages-and-abbreviations
+    const serverURL = "http://127.0.0.1:" + serverPort.toString() + "/recognize";
+
     // css styles
     var css = `
         :root {
@@ -107,7 +115,7 @@
             border-width: 1px;
             border-style: solid;
             white-space: pre-wrap;
-            line-height: 1;
+            line-height: 1.5;
         }
         #sub_userscript_window_bottom {
             border-width: 0px;
@@ -439,14 +447,59 @@
     function getSubOcr() {
         var infoT = document.getElementById("sub_userscript_window_ocr_i");
         var outT = document.getElementById("sub_userscript_window_textarea");
-        infoT.style.color = "green";
-        infoT.innerText = "Recognizing...";
-        /* get ocr text here: not implemented */
-        setTimeout(() => {
-            infoT.style.removeProperty("color");
-            infoT.innerText = "";
-            outT.innerText = "Some recognized text here..."
-        }, 1000);
+        var videoFrameItem = getVideoFrameItem();
+        try {
+            if(!videoFrameItem) throw new Error("Not supported.");
+            const elm = videoFrameItem;
+            html2canvas(elm).then(function(canvas) {
+                const base64image = canvas.toDataURL();
+                canvas.remove();
+                GM_xmlhttpRequest({
+                    method: "POST",
+                    url: serverURL,
+                    headers: {
+                        "Content-Type": "application/json; charset=UTF-8"
+                    },
+                    data: JSON.stringify({
+                        usePaddleOcr: true,
+                        base64image: base64image,
+                        lang: ocrLangCode,
+                        psmValue: 3,
+                        multiline: true
+                    }),
+                    onload: function(response) {
+                        if(response.status != 200) {
+                            console.log("Error, server responce status: " + response.status.toString());
+                            // an error happend
+                        } else {
+                            var result = JSON.parse(response.responseText);
+                            if(result.err != "") {
+                                console.log(result.err);
+                                // an error happend
+                            } else {
+                                var text = result.data;
+                                try {
+                                    var trustedHTML = policy.createHTML(text);
+                                    outT.innerHTML = trustedHTML;
+                                } catch(e) {
+                                    console.log(e);
+                                    outT.innerHTML = text;
+                                }
+                                setTimeout(() => {
+                                    infoT.style.removeProperty("color");
+                                    infoT.innerText = "";
+                                }, 1000);
+                            }
+                        }
+                    },
+                    onerror: function(response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+        } catch(e) {
+            console.log(e);
+        }
     }
 
     // add necessary event listeners
@@ -498,7 +551,13 @@
         }, 1000);
     });
     document.getElementById("sub_userscript_window_overlay").addEventListener("click", (e) => {
-        getSubOverlay();
+        // TODO: add clear function
+        var infoT = document.getElementById("sub_userscript_window_ocr_i");
+        infoT.style.color = "green";
+        infoT.innerText = "Pending...";
+        setTimeout(() => {
+            getSubOverlay();
+        }, 1000);
     });
     document.getElementById("sub_userscript_window_ocr").addEventListener("click", (e) => {
         getSubOcr();
@@ -524,7 +583,13 @@
     });
     GM_registerMenuCommand("Get sub via OCR.", () => {
         openWin();
-        getSubOcr();
+        // TODO: add clear function
+        var infoT = document.getElementById("sub_userscript_window_ocr_i");
+        infoT.style.color = "green";
+        infoT.innerText = "Pending...";
+        setTimeout(() => {
+            getSubOcr();
+        }, 1000);
     });
     GM_registerMenuCommand("Close userscript window.", () => {
         close();
