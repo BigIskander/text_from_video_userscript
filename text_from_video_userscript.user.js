@@ -4,6 +4,8 @@
 // @version      2026-01-03
 // @description  Get text from video.
 // @author       Iskander Sultanov
+// @copyright    (c) 2026 Iskander Sultanov, MIT License
+// @homepage     https://github.com/BigIskander/text_from_video_userscript
 // @match        https://www.youtube.com/*
 // @match        https://www.bilibili.com/*
 // @match        https://wetv.vip/*
@@ -105,6 +107,7 @@
             border-width: 1px;
             border-style: solid;
             white-space: pre-wrap;
+            line-height: 1;
         }
         #sub_userscript_window_bottom {
             border-width: 0px;
@@ -171,8 +174,6 @@
             <div class="sub_userscript_window_content_b">Text:</div>
             <div class="sub_userscript_window_content_c">
                 <textarea id="sub_userscript_window_textarea" readonly>
-                    Text text text
-                    bla bla bla
                 </textarea>
             </div>
         </div>
@@ -317,7 +318,7 @@
             case "www.yfsp.tv":
                 return document.getElementById("video_player");
             case "www.iq.com":
-                return document.getElementsByTagName("video")[0]; 
+                return document.getElementsByTagName("video")[0];
         }
         return null;
     }
@@ -341,7 +342,7 @@
             if(!videoFrameItem) throw new Error("Not supported.");
             const elm = videoFrameItem;
             html2canvas(elm).then(function(canvas) {
-                canvas.toBlob(function(blob) { 
+                canvas.toBlob(function(blob) {
                     const item = new ClipboardItem({ "image/png": blob });
                     navigator.clipboard.write([item]).then(() => {
                         infoT.style.color = "green";
@@ -394,7 +395,7 @@
             case "www.youtube.com":
                 caption = document.getElementsByClassName("captions-text");
                 if(caption.length == 0) return null;
-                return caption[0].innerText; 
+                return caption[0].innerText;
             case "www.bilibili.com":
                 caption = document.getElementsByClassName("bili-subtitle-x-subtitle-panel-text");
                 if(caption.length == 0) return null;
