@@ -14,7 +14,7 @@
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
 // @grant        GM_registerMenuCommand
-// @require      http://127.0.0.1:5500/html2canvas-pro.min.js
+// @require      https://cdn.jsdelivr.net/npm/html2canvas-pro@1.6.4/dist/html2canvas-pro.min.js
 // @connect      127.0.0.1
 // ==/UserScript==
 
@@ -199,7 +199,7 @@
         mainDiv.innerHTML = trustedHTML;
     } catch(e) {
         // if trusted types not supported
-        console.log(e);
+        // console.log(e);
         mainDiv.innerHTML = rawHTML;
     }
     document.body.appendChild(mainDiv);
@@ -317,9 +317,6 @@
             // different elements depending on website
             case "www.youtube.com":
                 return document.getElementsByTagName("video")[0];
-                // youtube not supported in Chrome browser
-                // because of Trusted Types CSP (Content Security Policy) restrictions
-                // (it will work only if you modify html2canvas (or html2canvas-pro) dependency and self host it)
             case "www.bilibili.com":
                 return document.getElementsByTagName("video")[0];
             case "wetv.vip":
@@ -446,7 +443,7 @@
                 var trustedHTML = policy.createHTML(text);
                 outT.innerHTML = trustedHTML;
             } catch(e) {
-                console.log(e);
+                // console.log(e);
                 outT.innerHTML = text;
             }
         }
@@ -495,7 +492,7 @@
                                     var trustedHTML = policy.createHTML(text);
                                     outT.innerHTML = trustedHTML;
                                 } catch(e) {
-                                    console.log(e);
+                                    // console.log(e);
                                     outT.innerHTML = text;
                                 }
                             }
