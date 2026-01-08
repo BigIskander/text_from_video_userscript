@@ -294,6 +294,7 @@
         var outT = document.getElementById("sub_userscript_window_textarea");
         win.style.display = "none";
         outT.innerText = "";
+        clearStatus();
     }
     function openWin() {
         var win = document.getElementById("sub_userscript_window");
@@ -330,16 +331,25 @@
         }
         return null;
     }
-    function clearCopyStatus(timeout = 0) {
+    function clearStatus(timeout = 0) {
         if(timeout == 0) {
+            // clear copy frame status
             var infoT = document.getElementById("sub_userscript_window_copy_i");
             infoT.innerText = "";
             infoT.removeAttribute("onclick");
             infoT.style.removeProperty("color");
             infoT.style.removeProperty("text-decoration");
+            // clear text from overlay status
+            var infoT2 = document.getElementById("sub_userscript_window_overlay_i");
+            infoT2.innerText = "";
+            infoT2.style.removeProperty("color");
+            // clear text from ocr status
+            var infoT3 = document.getElementById("sub_userscript_window_ocr_i");
+            infoT3.innerText = "";
+            infoT3.style.removeProperty("color");
         } else {
             setTimeout(() => {
-                clearCopyStatus();
+                clearStatus();
             }, timeout);
         }
     }
@@ -355,25 +365,25 @@
                     navigator.clipboard.write([item]).then(() => {
                         infoT.style.color = "green";
                         infoT.innerText = "Copied.";
-                        clearCopyStatus(3000);
+                        clearStatus(3000);
                     }).catch((e) => {
-                        // woraround for firefox, when rendering image took too long
+                        // workaround for when rendering image took too long
                         console.log(e);
                         // show retry button
                         infoT.style.color = "red";
                         infoT.innerText = "Failed. Retry?";
                         infoT.style.textDecoration = "underline";
                         infoT.onclick = () => {
-                            clearCopyStatus();
+                            clearStatus();
                             navigator.clipboard.write([item]).then(() => {
                                 infoT.style.color = "green";
                                 infoT.innerText = "Copied.";
-                                clearCopyStatus(3000);
+                                clearStatus(3000);
                             }).catch((e) => {
                                 console.log(e);
                                 infoT.style.color = "red";
                                 infoT.innerText = "Failed.";
-                                clearCopyStatus(3000);
+                                clearStatus(3000);
                             });
                         };
                     });
@@ -383,14 +393,14 @@
                 console.log(e);
                 infoT.style.color = "red";
                 infoT.innerText = "Failed.";
-                clearCopyStatus(3000);
+                clearStatus(3000);
             });
         } catch(e) {
             console.log(e);
             infoT.style.color = "red";
             if(!videoFrameItem) infoT.innerText = "Not supported.";
             else infoT.innerText = "Failed.";
-            clearCopyStatus(3000);
+            clearStatus(3000);
         }
     }
     function getSubOverlayText() {
@@ -424,6 +434,7 @@
     function getSubOverlay() {
         var infoT = document.getElementById("sub_userscript_window_overlay_i");
         var outT = document.getElementById("sub_userscript_window_textarea");
+        outT.innerText = "";
         var text = getSubOverlayText();
         if(text == null) {
             infoT.style.color = "red";
@@ -439,14 +450,12 @@
                 outT.innerHTML = text;
             }
         }
-        setTimeout(() => {
-            infoT.style.removeProperty("color");
-            infoT.innerText = "";
-        }, 1000);
+        clearStatus(3000);
     }
     function getSubOcr() {
         var infoT = document.getElementById("sub_userscript_window_ocr_i");
         var outT = document.getElementById("sub_userscript_window_textarea");
+        outT.innerText = "";
         var videoFrameItem = getVideoFrameItem();
         try {
             if(!videoFrameItem) throw new Error("Not supported.");
@@ -470,14 +479,18 @@
                     onload: function(response) {
                         if(response.status != 200) {
                             console.log("Error, server responce status: " + response.status.toString());
-                            // an error happend
+                            infoT.style.color = "red";
+                            infoT.innerText = "Failed.";
                         } else {
                             var result = JSON.parse(response.responseText);
                             if(result.err != "") {
                                 console.log(result.err);
-                                // an error happend
+                                infoT.style.color = "red";
+                                infoT.innerText = "Failed.";
                             } else {
                                 var text = result.data;
+                                infoT.style.color = "greeen";
+                                infoT.innerText = "Got text.";
                                 try {
                                     var trustedHTML = policy.createHTML(text);
                                     outT.innerHTML = trustedHTML;
@@ -485,20 +498,24 @@
                                     console.log(e);
                                     outT.innerHTML = text;
                                 }
-                                setTimeout(() => {
-                                    infoT.style.removeProperty("color");
-                                    infoT.innerText = "";
-                                }, 1000);
                             }
                         }
+                        clearStatus(3000);
                     },
                     onerror: function(response) {
-                        console.log(response.responseText);
+                        console.log("Failed to get data from OCR server.");
+                        console.log(response);
+                        infoT.style.color = "red";
+                        infoT.innerText = "Failed.";
+                        clearStatus(3000);
                     }
                 });
             });
         } catch(e) {
             console.log(e);
+            infoT.style.color = "red";
+            infoT.innerText = "Failed.";
+            clearStatus(3000);
         }
     }
 
@@ -542,7 +559,7 @@
         resizeOn(e);
     });
     document.getElementById("sub_userscript_window_copy").addEventListener("click", (e) => {
-        clearCopyStatus();
+        clearStatus();
         var infoT = document.getElementById("sub_userscript_window_copy_i");
         infoT.style.color = "green";
         infoT.innerText = "Pending...";
@@ -551,16 +568,19 @@
         }, 1000);
     });
     document.getElementById("sub_userscript_window_overlay").addEventListener("click", (e) => {
-        // TODO: add clear function
+        clearStatus();
+        getSubOverlay();
+    });
+    document.getElementById("sub_userscript_window_ocr").addEventListener("click", (e) => {
+        clearStatus();
         var infoT = document.getElementById("sub_userscript_window_ocr_i");
+        var outT = document.getElementById("sub_userscript_window_textarea");
+        outT.innerText = "";
         infoT.style.color = "green";
         infoT.innerText = "Pending...";
         setTimeout(() => {
-            getSubOverlay();
+            getSubOcr();
         }, 1000);
-    });
-    document.getElementById("sub_userscript_window_ocr").addEventListener("click", (e) => {
-        getSubOcr();
     });
 
     // add userscript menu items
@@ -569,7 +589,7 @@
     });
     GM_registerMenuCommand("Copy frame to clipboard.", () => {
         openWin();
-        clearCopyStatus();
+        clearStatus();
         var infoT = document.getElementById("sub_userscript_window_copy_i");
         infoT.style.color = "green";
         infoT.innerText = "Pending...";
@@ -579,12 +599,15 @@
     });
     GM_registerMenuCommand("Get sub from overlay.", () => {
         openWin();
+        clearStatus();
         getSubOverlay();
     });
     GM_registerMenuCommand("Get sub via OCR.", () => {
         openWin();
-        // TODO: add clear function
+        clearStatus();
         var infoT = document.getElementById("sub_userscript_window_ocr_i");
+        var outT = document.getElementById("sub_userscript_window_textarea");
+        outT.innerText = "";
         infoT.style.color = "green";
         infoT.innerText = "Pending...";
         setTimeout(() => {
