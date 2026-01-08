@@ -311,6 +311,17 @@
         minim.textContent = "--";
         is_minimized = false;
     }
+    function isVideoPlayPage() {
+        if(window.location.href.startsWith("https://www.youtube.com/watch?")) return true;
+        if(window.location.href.startsWith("https://www.youtube.com/shorts/")) return true;
+        if(window.location.href.startsWith("https://www.bilibili.com/video/")) return true;
+        if(window.location.href.startsWith("https://www.bilibili.com/festival/")) return true;
+        const wetvRegexp = /https:\/\/wetv\.vip\/(.{1,})\/play\//;
+        if(wetvRegexp.test(window.location.href)) return true;
+        if(window.location.href.startsWith("https://www.yfsp.tv/play/")) return true;
+        if(window.location.href.startsWith("https://www.iq.com/play/")) return true;
+        return false;
+    }
     function getVideoFrameItem() {
         const host = window.location.host;
         switch(host) {
@@ -355,8 +366,9 @@
         var videoFrameItem = getVideoFrameItem();
         try {
             if(!videoFrameItem) throw new Error("Not supported.");
+            if(!isVideoPlayPage()) throw new Error("No video play page.");
             const elm = videoFrameItem;
-            html2canvas(elm).then(function(canvas) {
+            html2canvas(elm, { allowTaint: true }).then(function(canvas) {
                 canvas.toBlob(function(blob) {
                     const item = new ClipboardItem({ "image/png": blob });
                     navigator.clipboard.write([item]).then(() => {
@@ -395,7 +407,8 @@
         } catch(e) {
             console.log(e);
             infoT.style.color = "red";
-            if(!videoFrameItem) infoT.innerText = "Not supported.";
+            if(!isVideoPlayPage()) infoT.innerText = "No video.";
+            else if(!videoFrameItem) infoT.innerText = "Not supported.";
             else infoT.innerText = "Failed.";
             clearStatus(3000);
         }
@@ -432,6 +445,12 @@
         var infoT = document.getElementById("sub_userscript_window_overlay_i");
         var outT = document.getElementById("sub_userscript_window_textarea");
         outT.innerText = "";
+        if(!isVideoPlayPage()) {
+            infoT.style.color = "red";
+            infoT.innerText = "No video.";
+            clearStatus(3000);
+            return;
+        }
         var text = getSubOverlayText();
         if(text == null) {
             infoT.style.color = "red";
@@ -456,8 +475,9 @@
         var videoFrameItem = getVideoFrameItem();
         try {
             if(!videoFrameItem || !useOcr) throw new Error("Not supported.");
+            if(!isVideoPlayPage()) throw new Error("No video play page.");
             const elm = videoFrameItem;
-            html2canvas(elm).then(function(canvas) {
+            html2canvas(elm, { allowTaint: true }).then(function(canvas) {
                 const base64image = canvas.toDataURL();
                 canvas.remove();
                 GM_xmlhttpRequest({
@@ -511,7 +531,8 @@
         } catch(e) {
             console.log(e);
             infoT.style.color = "red";
-            if(!videoFrameItem || !useOcr) infoT.innerText = "Not supported.";
+            if(!isVideoPlayPage()) infoT.innerText = "No video.";
+            else if(!videoFrameItem || !useOcr) infoT.innerText = "Not supported.";
             else infoT.innerText = "Failed.";
             clearStatus(3000);
         }
@@ -558,12 +579,16 @@
     });
     document.getElementById("sub_userscript_window_copy").addEventListener("click", (e) => {
         clearStatus();
-        var infoT = document.getElementById("sub_userscript_window_copy_i");
-        infoT.style.color = "green";
-        infoT.innerText = "Pending...";
-        setTimeout(() => {
+        if(isVideoPlayPage()) {
+            var infoT = document.getElementById("sub_userscript_window_copy_i");
+            infoT.style.color = "green";
+            infoT.innerText = "Pending...";
+            setTimeout(() => {
+                copyFrame();
+            }, 1000);
+        } else {
             copyFrame();
-        }, 1000);
+        }
     });
     document.getElementById("sub_userscript_window_overlay").addEventListener("click", (e) => {
         clearStatus();
@@ -571,15 +596,19 @@
     });
     document.getElementById("sub_userscript_window_ocr").addEventListener("click", (e) => {
         clearStatus();
-        var infoT = document.getElementById("sub_userscript_window_ocr_i");
-        var outT = document.getElementById("sub_userscript_window_textarea");
-        if(useOcr) {
-            outT.innerText = "";
-            infoT.style.color = "green";
-            infoT.innerText = "Pending...";
-            setTimeout(() => {
+        if(isVideoPlayPage()) {
+            var infoT = document.getElementById("sub_userscript_window_ocr_i");
+            var outT = document.getElementById("sub_userscript_window_textarea");
+            if(useOcr) {
+                outT.innerText = "";
+                infoT.style.color = "green";
+                infoT.innerText = "Pending...";
+                setTimeout(() => {
+                    getSubOcr();
+                }, 1000);
+            } else {
                 getSubOcr();
-            }, 1000);
+            }
         } else {
             getSubOcr();
         }
@@ -592,12 +621,16 @@
     GM_registerMenuCommand("Copy frame to clipboard.", () => {
         openWin();
         clearStatus();
-        var infoT = document.getElementById("sub_userscript_window_copy_i");
-        infoT.style.color = "green";
-        infoT.innerText = "Pending...";
-        setTimeout(() => {
+        if(isVideoPlayPage()) {
+            var infoT = document.getElementById("sub_userscript_window_copy_i");
+            infoT.style.color = "green";
+            infoT.innerText = "Pending...";
+            setTimeout(() => {
+                copyFrame();
+            }, 1000);
+        } else {
             copyFrame();
-        }, 1000);
+        }
     });
     GM_registerMenuCommand("Get sub from overlay.", () => {
         openWin();
@@ -607,15 +640,19 @@
     GM_registerMenuCommand("Get sub via OCR.", () => {
         openWin();
         clearStatus();
-        var infoT = document.getElementById("sub_userscript_window_ocr_i");
-        var outT = document.getElementById("sub_userscript_window_textarea");
-        if(useOcr) {
-            outT.innerText = "";
-            infoT.style.color = "green";
-            infoT.innerText = "Pending...";
-            setTimeout(() => {
+        if(isVideoPlayPage()) {
+            var infoT = document.getElementById("sub_userscript_window_ocr_i");
+            var outT = document.getElementById("sub_userscript_window_textarea");
+            if(useOcr) {
+                outT.innerText = "";
+                infoT.style.color = "green";
+                infoT.innerText = "Pending...";
+                setTimeout(() => {
+                    getSubOcr();
+                }, 1000);
+            } else {
                 getSubOcr();
-            }, 1000);
+            }
         } else {
             getSubOcr();
         }
