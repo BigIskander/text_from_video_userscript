@@ -160,26 +160,26 @@
     mainDiv.id = "sub_userscript_window";
     const rawHTML = `
         <div id="sub_userscript_window_top">
-            <div id="sub_userscript_window_top_left">Userscript.</div>
+            <div id="sub_userscript_window_top_left" class="sub_userscript_noselect">Userscript.</div>
             <div id="sub_userscript_window_top_right" class="sub_userscript_noselect">
                 [<span id="sub_userscript_window_minimize">--</span>]
                 [<span id="sub_userscript_window_close">X</span>]
             </div>
         </div>
         <div id="sub_userscript_window_content" style="display: flex; flex-direction: column;">
-            <div class="sub_userscript_window_content_a">
+            <div class="sub_userscript_window_content_a sub_userscript_noselect">
                 <span id="sub_userscript_window_copy">Copy frame to clipboard.</span>
                 <em id="sub_userscript_window_copy_i"></em>
             </div>
-            <div class="sub_userscript_window_content_a">
+            <div class="sub_userscript_window_content_a sub_userscript_noselect">
                 <span id="sub_userscript_window_overlay">Get sub from overlay.</span>
                 <em id="sub_userscript_window_overlay_i"></em>
             </div>
-            <div class="sub_userscript_window_content_a">
+            <div class="sub_userscript_window_content_a sub_userscript_noselect">
                 <span id="sub_userscript_window_ocr">Get sub via OCR.</span>
                 <em id="sub_userscript_window_ocr_i"></em>
             </div>
-            <div class="sub_userscript_window_content_b">Text:</div>
+            <div class="sub_userscript_window_content_b sub_userscript_noselect">Text:</div>
             <div class="sub_userscript_window_content_c">
                 <textarea id="sub_userscript_window_textarea" readonly>
                 </textarea>
