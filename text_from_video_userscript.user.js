@@ -455,7 +455,7 @@
         outT.innerText = "";
         var videoFrameItem = getVideoFrameItem();
         try {
-            if(!videoFrameItem) throw new Error("Not supported.");
+            if(!videoFrameItem || !useOcr) throw new Error("Not supported.");
             const elm = videoFrameItem;
             html2canvas(elm).then(function(canvas) {
                 const base64image = canvas.toDataURL();
@@ -511,7 +511,8 @@
         } catch(e) {
             console.log(e);
             infoT.style.color = "red";
-            infoT.innerText = "Failed.";
+            if(!videoFrameItem || !useOcr) infoT.innerText = "Not supported.";
+            else infoT.innerText = "Failed.";
             clearStatus(3000);
         }
     }
@@ -572,12 +573,16 @@
         clearStatus();
         var infoT = document.getElementById("sub_userscript_window_ocr_i");
         var outT = document.getElementById("sub_userscript_window_textarea");
-        outT.innerText = "";
-        infoT.style.color = "green";
-        infoT.innerText = "Pending...";
-        setTimeout(() => {
+        if(useOcr) {
+            outT.innerText = "";
+            infoT.style.color = "green";
+            infoT.innerText = "Pending...";
+            setTimeout(() => {
+                getSubOcr();
+            }, 1000);
+        } else {
             getSubOcr();
-        }, 1000);
+        }
     });
 
     // add userscript menu items
@@ -604,12 +609,16 @@
         clearStatus();
         var infoT = document.getElementById("sub_userscript_window_ocr_i");
         var outT = document.getElementById("sub_userscript_window_textarea");
-        outT.innerText = "";
-        infoT.style.color = "green";
-        infoT.innerText = "Pending...";
-        setTimeout(() => {
+        if(useOcr) {
+            outT.innerText = "";
+            infoT.style.color = "green";
+            infoT.innerText = "Pending...";
+            setTimeout(() => {
+                getSubOcr();
+            }, 1000);
+        } else {
             getSubOcr();
-        }, 1000);
+        }
     });
     GM_registerMenuCommand("Close userscript window.", () => {
         close();
