@@ -215,11 +215,30 @@
     const minHeight = 200;
     var prevHeight = 200;
     const minWidth = 370;
+    function getXY(e) {
+        var x = 0;
+        var y = 0;
+        switch(e.type) {
+            case "touchstart":
+                x = e.touches[0].pageX;
+                y = e.touches[0].pageY;
+                break;
+            case "touchmove":
+                x = e.changedTouches[0].pageX;
+                y = e.changedTouches[0].pageY;
+                break;
+            default:
+                x = e.pageX;
+                y = e.pageY;
+        }
+        return { x: x, y: y };
+    }
     function moveOn(e) {
         var win = document.getElementById("sub_userscript_window");
         var rect = win.getBoundingClientRect();
-        offsetX = e.x - rect.x;
-        offsetY = e.y - rect.y;
+        var xy = getXY(e);
+        offsetX = xy.x - rect.x;
+        offsetY = xy.y - rect.y;
         is_move = true;
         document.body.classList.add("sub_userscript_noselect");
         document.getElementById("sub_userscript_window_top_left").style.cursor = "grabbing";
@@ -232,8 +251,9 @@
     function move(e) {
         if(is_move) {
             var win = document.getElementById("sub_userscript_window");
-            var left = (window.scrollX + e.x -  offsetX);
-            var top = (window.scrollY + e.y - offsetY);
+            var xy = getXY(e);
+            var left = (window.scrollX + xy.x -  offsetX);
+            var top = (window.scrollY + xy.y - offsetY);
             left = left > 0 ? left : 0;
             top = top > 0 ? top : 0;
             win.style.left = left + "px";
@@ -243,9 +263,10 @@
     function resizeOn(e) {
         var win = document.getElementById("sub_userscript_window");
         var rect = win.getBoundingClientRect();
-        offsetX = e.x - rect.x;
-        offsetRX = e.x - rect.x - rect.width;
-        offsetRY = e.y - rect.y - rect.height;
+        var xy = getXY(e);
+        offsetX = xy.x - rect.x;
+        offsetRX = xy.x - rect.x - rect.width;
+        offsetRY = xy.y - rect.y - rect.height;
         is_resize = true;
         document.body.classList.add("sub_userscript_noselect");
         document.getElementById("sub_userscript_window_resize").style.cursor = "move";
@@ -259,8 +280,9 @@
         if(is_resize) {
             var win = document.getElementById("sub_userscript_window");
             var rect = win.getBoundingClientRect();
-            var width = e.x - rect.x - offsetRX;
-            var height = e.y - rect.y - offsetRY;
+            var xy = getXY(e);
+            var width = xy.x - rect.x - offsetRX;
+            var height = xy.y - rect.y - offsetRY;
             width = width < minWidth ? minWidth : width;
             height = height < minHeight ? minHeight : height;
             win.style.width = width + "px";
