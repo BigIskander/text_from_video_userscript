@@ -62,9 +62,9 @@ def create_item(requestData: rcognizeRequest):
         return { "err": str(e), "data": "" }
 
 # serve simple responce
-app.get("/")
-async def root():
-    return "Everything set here."
+@app.get("/")
+def root():
+    return "Hello! Everything set here."
 
 
 if __name__ == "__main__":
