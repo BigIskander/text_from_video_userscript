@@ -445,7 +445,10 @@
             case "www.youtube.com":
                 caption = document.getElementsByClassName("captions-text");
                 if(caption.length == 0) return null;
-                return caption[0].innerText;
+                for(const item of caption) { 
+                    text = text + item.innerText + newline; 
+                }
+                return text;
             case "www.bilibili.com":
                 caption = document.getElementsByClassName("bili-subtitle-x-subtitle-panel-text");
                 if(caption.length == 0) return null;
