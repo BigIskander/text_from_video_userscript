@@ -338,6 +338,7 @@
         if(window.location.href.startsWith("https://www.youtube.com/shorts/")) return true;
         if(window.location.href.startsWith("https://www.bilibili.com/video/")) return true;
         if(window.location.href.startsWith("https://www.bilibili.com/festival/")) return true;
+        if(window.location.href.startsWith("https://www.bilibili.com/bangumi/play/")) return true;
         const wetvRegexp = /https:\/\/wetv\.vip\/(.{1,})\/play\//;
         if(wetvRegexp.test(window.location.href)) return true;
         if(window.location.href.startsWith("https://www.yfsp.tv/play/")) return true;
