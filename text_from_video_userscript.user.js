@@ -300,14 +300,14 @@
             win.style.height = top.getBoundingClientRect().height + "px";
             content.style.display = "none";
             bottom.style.display = "none";
-            minim.innerHTML = "++";
+            minim.innerText = "++";
             is_minimized = true;
         } else {
             win.style.height = prevHeight + "px";
             win.style.display = "flex";
             content.style.display = "flex";
             bottom.style.removeProperty("display");
-            minim.innerHTML = "--";
+            minim.innerText = "--";
             is_minimized = false;
         }
     }
