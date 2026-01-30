@@ -30,3 +30,8 @@ This userscript is developed as a tool for foreign language learning. Script all
     2. this window can be moved, resized, minimized, closed;
     3. to recognize text from video, OCR server shoud be launched on the computer.
 
+### Video demonstration
+
+
+https://github.com/user-attachments/assets/406ff63f-3eaf-45ce-87c5-b226f6f21b3e
+
