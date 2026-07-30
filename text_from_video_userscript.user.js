@@ -436,6 +436,12 @@
             clearStatus(3000);
         }
     }
+    async function copyFrameAsync() {
+        new Promise((resolve) => {
+            copyFrame();
+            resolve();
+        });
+    }
     function getSubOverlayText() {
         const host = window.location.host;
         var text = "";
@@ -563,6 +569,12 @@
             clearStatus(3000);
         }
     }
+    async function getSubOcrAsync() {
+        new Promise((resolve) => {
+            getSubOcr();
+            resolve();
+        });
+    }
 
     // add necessary event listeners
     window.addEventListener("mousemove", (e) => {
@@ -610,10 +622,10 @@
             infoT.style.color = "green";
             infoT.innerText = "Pending...";
             setTimeout(() => {
-                copyFrame();
+                copyFrameAsync();
             }, 1000);
         } else {
-            copyFrame();
+            copyFrameAsync();
         }
     });
     document.getElementById("sub_userscript_window_overlay").addEventListener("click", (e) => {
@@ -630,13 +642,13 @@
                 infoT.style.color = "green";
                 infoT.innerText = "Pending...";
                 setTimeout(() => {
-                    getSubOcr();
+                    getSubOcrAsync();
                 }, 1000);
             } else {
-                getSubOcr();
+                getSubOcrAsync();
             }
         } else {
-            getSubOcr();
+            getSubOcrAsync();
         }
     });
 
@@ -652,10 +664,10 @@
             infoT.style.color = "green";
             infoT.innerText = "Pending...";
             setTimeout(() => {
-                copyFrame();
+                copyFrameAsync();
             }, 1000);
         } else {
-            copyFrame();
+            copyFrameAsync();
         }
     });
     GM_registerMenuCommand("Get sub from overlay.", () => {
@@ -674,13 +686,13 @@
                 infoT.style.color = "green";
                 infoT.innerText = "Pending...";
                 setTimeout(() => {
-                    getSubOcr();
+                    getSubOcrAsync();
                 }, 1000);
             } else {
-                getSubOcr();
+                getSubOcrAsync();
             }
         } else {
-            getSubOcr();
+            getSubOcrAsync();
         }
     });
     GM_registerMenuCommand("Close userscript window.", () => {
