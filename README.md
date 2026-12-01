@@ -12,6 +12,7 @@ Supported video services (websites):
 - wetv.vip
 - yfsp.tv
 - iq.com
+- tv.cctv.com
 
 This userscript is developed as a tool for foreign language learning. Script allows to easily get and copy text from video. This text then can be used to yeasily find unknown words in the dictionary.
 

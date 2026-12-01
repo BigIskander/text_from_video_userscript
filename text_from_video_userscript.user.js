@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Text from video
 // @namespace    http://tampermonkey.net/
-// @version      2026-01-03
+// @version      2026-12-01
 // @description  Get text from video.
 // @author       Iskander Sultanov
 // @copyright    (c) 2026 Iskander Sultanov, MIT License
@@ -11,6 +11,7 @@
 // @match        https://wetv.vip/*
 // @match        https://www.yfsp.tv/*
 // @match        https://www.iq.com/*
+// @match        https://tv.cctv.com/*
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
 // @grant        GM_registerMenuCommand
@@ -24,8 +25,8 @@
     // local ocr server settings
     const useOcr = true;
     const serverPort = 3000;
-    const ocrLangCode = "ch"; 
-    // default value "ch" is code for Chinese and English languages 
+    const ocrLangCode = "ch";
+    // default value "ch" is code for Chinese and English languages
     // list of language codes: http://www.paddleocr.ai/main/en/version3.x/algorithm/PP-OCRv5/PP-OCRv5_multi_languages.html#4-supported-languages-and-abbreviations
     const serverURL = "http://127.0.0.1:" + serverPort.toString() + "/recognize";
 
@@ -214,7 +215,7 @@
     var offsetRY = 0;
     const minHeight = 200;
     var prevHeight = 200;
-    const minWidth = 370;
+    const minWidth = 350;
     function getXY(e) {
         var x = 0;
         var y = 0;
@@ -252,7 +253,7 @@
         if(is_move) {
             var win = document.getElementById("sub_userscript_window");
             var xy = getXY(e);
-            var left = (window.scrollX + xy.x -  offsetX);
+            var left = (window.scrollX + xy.x - offsetX);
             var top = (window.scrollY + xy.y - offsetY);
             left = left > 0 ? left : 0;
             top = top > 0 ? top : 0;
@@ -343,6 +344,8 @@
         if(wetvRegexp.test(window.location.href)) return true;
         if(window.location.href.startsWith("https://www.yfsp.tv/play/")) return true;
         if(window.location.href.startsWith("https://www.iq.com/play/")) return true;
+        const tvCctvRegexp = /(https:\/\/tv\.cctv\.com\/)([0-9]{4}\/[0-9]{2}\/[0-9]{2}\/VIDE.{1,}|live\/cctv.{1,})/;
+        if(tvCctvRegexp.test(window.location.href)) return true;
         return false;
     }
     function getVideoFrameItem() {
@@ -358,6 +361,8 @@
             case "www.yfsp.tv":
                 return document.getElementById("video_player");
             case "www.iq.com":
+                return document.getElementsByTagName("video")[0];
+            case "tv.cctv.com":
                 return document.getElementsByTagName("video")[0];
         }
         return null;
@@ -452,8 +457,8 @@
             case "www.youtube.com":
                 caption = document.getElementsByClassName("captions-text");
                 if(caption.length == 0) return null;
-                for(const item of caption) { 
-                    text = text + item.innerText + newline; 
+                for(const item of caption) {
+                    text = text + item.innerText + newline;
                 }
                 return text;
             case "www.bilibili.com":
@@ -470,6 +475,8 @@
                 caption = document.getElementsByClassName("subtitle_text");
                 if(caption.length == 0) return null;
                 return caption[0].innerText;
+            case "tv.cctv.com":
+                return null; // not found overlay subtitles in this website
         }
         return null;
     }
